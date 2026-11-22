@@ -1,19 +1,26 @@
-<nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top fs-5 p-0">
+<nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top fs-5 p-0" aria-label="Glavna navigacija">
   <div class="container">
-    <a class="navbar-brand" [routerLink]="['']">
-      <img class="img-fluid scale-up" style="max-height: 90px" src="logo.webp" alt="logo">
+    <a class="navbar-brand" routerLink="/">
+      <img class="img-fluid scale-up" ngSrc="logo.webp" width="809" height="817" alt="Plesna škola StepUp">
     </a>
-    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#nav"
+      aria-controls="nav"
+      aria-expanded="false"
+      aria-label="Otvori ili zatvori navigaciju">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div class="collapse navbar-collapse" id="nav">
       <ul class="navbar-nav ms-auto gap-4">
-        <li class="nav-item"><a class="nav-link" [routerLink]="['']" [ngClass]="currentRoute == '/' ? 'text-gold active' : ''">Naslovnica</a></li>
-        <li class="nav-item"><a class="nav-link" [routerLink]="['tecajevi']" [ngClass]="currentRoute == '/tecajevi' ? 'text-gold active' : ''">Tečajevi</a></li>
-        <li class="nav-item"><a class="nav-link" [routerLink]="['o-nama']" [ngClass]="currentRoute == '/o-nama' ? 'text-gold active' : ''">O nama</a></li>
-        <li class="nav-item"><a class="nav-link" [routerLink]="['plesovi']" [ngClass]="currentRoute == '/plesovi' ? 'text-gold active' : ''">Plesovi</a></li>
-        <li class="nav-item"><a class="nav-link" [routerLink]="['kontakt']" [ngClass]="currentRoute == '/kontakt' ? 'text-gold active' : ''">Kontakt</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/" routerLinkActive="text-gold active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Naslovnica</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/tecajevi" routerLinkActive="text-gold active" ariaCurrentWhenActive="page">Tečajevi</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/o-nama" routerLinkActive="text-gold active" ariaCurrentWhenActive="page">O nama</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/plesovi" routerLinkActive="text-gold active" ariaCurrentWhenActive="page">Plesovi</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/kontakt" routerLinkActive="text-gold active" ariaCurrentWhenActive="page">Kontakt</a></li>
       </ul>
     </div>
   </div>

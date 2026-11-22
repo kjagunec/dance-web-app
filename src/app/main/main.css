@@ -1,3 +1,32 @@
+.hero {
+  background-color: var(--purple);
+}
+
+.hero-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.hero::after {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(31 26 56 / 80%);
+  content: '';
+  z-index: 0;
+}
+
+.about-intro {
+  max-width: 700px;
+}
+
+.hero > .container {
+  z-index: 1;
+}
+
 @media (min-width: 992px) {
   .more-padding {
     padding-top: 10rem !important;

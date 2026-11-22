@@ -1,14 +1,9 @@
 import { Routes } from '@angular/router';
-import {Main} from './main/main';
-import {Dances} from './dances/dances';
-import {About} from './about/about';
-import {Courses} from './courses/courses';
-import {Contact} from './contact/contact';
 
 export const routes: Routes = [
-  { path: '', component: Main },
-  { path: 'plesovi', component: Dances},
-  { path: 'o-nama', component: About},
-  { path: 'tecajevi', component: Courses},
-  { path: 'kontakt', component: Contact}
+  { path: '', loadComponent: () => import('./main/main').then(({ Main }) => Main) },
+  { path: 'plesovi', loadComponent: () => import('./dances/dances').then(({ Dances }) => Dances) },
+  { path: 'o-nama', loadComponent: () => import('./about/about').then(({ About }) => About) },
+  { path: 'tecajevi', loadComponent: () => import('./courses/courses').then(({ Courses }) => Courses) },
+  { path: 'kontakt', loadComponent: () => import('./contact/contact').then(({ Contact }) => Contact) },
 ];

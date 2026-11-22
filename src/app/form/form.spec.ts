@@ -13,11 +13,61 @@ describe('Form', () => {
     .compileComponents();
 
     fixture = TestBed.createComponent(Form);
+    fixture.componentRef.setInput('form', {
+      formId: 'test-form',
+      courseName: 'Test course',
+      detailsLabel: 'Napomene',
+    });
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should use unique field ids for each form instance', () => {
+    const first = TestBed.createComponent(Form);
+    first.componentRef.setInput('form', {
+      formId: 'first-form',
+      courseName: 'First course',
+      detailsLabel: 'Napomene',
+    });
+    const second = TestBed.createComponent(Form);
+    second.componentRef.setInput('form', {
+      formId: 'second-form',
+      courseName: 'Second course',
+      detailsLabel: 'Napomene',
+    });
+    first.detectChanges();
+    second.detectChanges();
+
+    expect(first.nativeElement.querySelector('#first-form-name')).toBeTruthy();
+    expect(second.nativeElement.querySelector('#second-form-name')).toBeTruthy();
+  });
+
+  it('should emit validated form data', async () => {
+    const emit = vi.spyOn(component.submitted, 'emit');
+    component.model.set({
+      name: 'Ana',
+      surname: 'Horvat',
+      email: 'ana@example.com',
+      phoneNumber: '+385911234567',
+      courseName: 'Test course',
+      details: 'Molim više informacija.',
+      consent: true,
+    });
+
+    await component.onSubmit(new SubmitEvent('submit'));
+
+    expect(emit).toHaveBeenCalledWith({
+      name: 'Ana',
+      surname: 'Horvat',
+      email: 'ana@example.com',
+      phoneNumber: '+385911234567',
+      courseName: 'Test course',
+      details: 'Molim više informacija.',
+      consent: true,
+    });
   });
 });

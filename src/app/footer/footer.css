@@ -10,7 +10,7 @@
 }
 
 .instagram {
-  background-color: #E4405F;
+  background-color: #b51e3a;
   margin-left: 2%;
 }
 
@@ -22,6 +22,17 @@
   background-color: black
 }
 
+.social-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
 .social-button i {
   color: white;
+}
+
+.map-frame {
+  width: 100%;
+  min-height: 300px;
+  border: 0;
 }

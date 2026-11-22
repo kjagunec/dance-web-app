@@ -1,19 +1,17 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import {NavService} from '../services/nav-service';
+import { Component } from '@angular/core';
+import { Form } from '../form/form';
+import { FormModel } from '../models/form-model';
 
 @Component({
   selector: 'app-contact',
-  imports: [],
+  imports: [Form],
   templateUrl: './contact.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './contact.css',
 })
 export class Contact {
-
-  constructor(private navService: NavService) { }
-
-  ngOnInit() {
-    this.navService.checkCurrentRoute()
-  }
-
+  readonly contactForm: FormModel = {
+    formId: 'contact-form',
+    title: 'Javite nam se!',
+    detailsLabel: 'Upit',
+  };
 }
