@@ -10,10 +10,13 @@ import { FormModel, FormSubmission } from '../models/form-model';
 })
 export class Form {
   readonly form = input.required<FormModel>();
+  readonly collapsible = input(false);
   readonly submitted = output<FormSubmission>();
   readonly formTitle = computed(() => {
     const config = this.form();
-    return config.title ?? `Prijava za ${config.courseName?.toLowerCase() ?? ''}`;
+    return config.courseName
+      ? `Prijava za ${config.courseName.toLowerCase()}`
+      : 'Javite nam se!';
   });
   readonly model = linkedSignal(() => ({
     name: '',

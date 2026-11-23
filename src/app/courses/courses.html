@@ -35,7 +35,7 @@
             [attr.aria-controls]="beginnerCourse.formId">Prijavi se na tečaj</button>
         </div>
       </div>
-      <app-form [form]="beginnerCourse"></app-form>
+      <app-form [form]="beginnerCourse" [collapsible]="true"></app-form>
     </div>
     <div class="col-12 col-lg-6">
       <div class="card">
@@ -64,7 +64,7 @@
             [attr.aria-controls]="advancedCourse.formId">Prijavi se na tečaj</button>
         </div>
       </div>
-      <app-form [form]="advancedCourse"></app-form>
+      <app-form [form]="advancedCourse" [collapsible]="true"></app-form>
     </div>
   </section>
   <h2 class="my-3 h4">Privatni satovi</h2>
@@ -94,7 +94,7 @@
             [attr.aria-controls]="privateLesson.formId">Prijavi se</button>
         </div>
       </div>
-      <app-form [form]="privateLesson"></app-form>
+      <app-form [form]="privateLesson" [collapsible]="true"></app-form>
     </div>
   </section>
 </div>

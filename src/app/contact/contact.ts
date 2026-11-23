@@ -11,7 +11,6 @@ import { FormModel } from '../models/form-model';
 export class Contact {
   readonly contactForm: FormModel = {
     formId: 'contact-form',
-    title: 'Javite nam se!',
     detailsLabel: 'Upit',
   };
 }

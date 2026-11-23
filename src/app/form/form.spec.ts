@@ -26,6 +26,31 @@ describe('Form', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should keep the contact form visible by default', () => {
+    fixture.componentRef.setInput('form', {
+      formId: 'contact-form',
+      detailsLabel: 'Upit',
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('form').classList.contains('collapse')).toBe(false);
+    expect(fixture.nativeElement.querySelector('h2')?.textContent).toContain('Javite nam se!');
+  });
+
+  it('should collapse course forms when requested by the parent', () => {
+    const courseFixture = TestBed.createComponent(Form);
+    courseFixture.componentRef.setInput('form', {
+      formId: 'course-form',
+      courseName: 'Početni tečaj',
+      detailsLabel: 'Napomene',
+    });
+    courseFixture.componentRef.setInput('collapsible', true);
+    courseFixture.detectChanges();
+
+    expect(courseFixture.nativeElement.querySelector('form').classList.contains('collapse')).toBe(true);
+    expect(courseFixture.nativeElement.querySelector('h4')?.textContent).toContain('Prijava za početni tečaj');
+  });
+
   it('should use unique field ids for each form instance', () => {
     const first = TestBed.createComponent(Form);
     first.componentRef.setInput('form', {

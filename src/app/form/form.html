@@ -1,12 +1,13 @@
 <form
-  class="collapse mt-3 border border-secondary-subtle rounded p-3"
+  class="mt-3 border border-secondary-subtle rounded p-3"
+  [class.collapse]="collapsible()"
   [id]="form().formId"
   (submit)="onSubmit($event)"
   novalidate>
-  @if (form().title) {
-    <h2 class="mb-3 h5">{{ formTitle() }}</h2>
-  } @else {
+  @if (form().courseName) {
     <h4 class="mb-3 h5">{{ formTitle() }}</h4>
+  } @else {
+    <h2 class="mb-3 h5">{{ formTitle() }}</h2>
   }
   <div class="form-floating mb-3">
     <input
@@ -119,11 +120,13 @@
     </div>
   </div>
   <button type="submit" class="btn btn-gold">Pošalji</button>
-  <button
-    type="button"
-    class="btn btn-outline-gold ms-2"
-    data-bs-toggle="collapse"
-    [attr.data-bs-target]="'#' + form().formId"
-    aria-expanded="false"
-    [attr.aria-controls]="form().formId">Odustani</button>
+  @if (collapsible()) {
+    <button
+      type="button"
+      class="btn btn-outline-gold ms-2"
+      data-bs-toggle="collapse"
+      [attr.data-bs-target]="'#' + form().formId"
+      aria-expanded="false"
+      [attr.aria-controls]="form().formId">Odustani</button>
+  }
 </form>

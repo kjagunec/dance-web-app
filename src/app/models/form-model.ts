@@ -2,7 +2,6 @@ export interface FormModel {
   readonly courseName?: string;
   readonly detailsLabel: string;
   readonly formId: string;
-  readonly title?: string;
 }
 
 export interface FormSubmission {
