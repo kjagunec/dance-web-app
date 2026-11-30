@@ -1,7 +1,6 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import {NavService} from '../services/nav-service';
-import {Form} from '../form/form';
-import {FormModel} from '../models/form-model';
+import { Component } from '@angular/core';
+import { Form } from '../form/form';
+import { FormModel } from '../models/form-model';
 
 @Component({
   selector: 'app-courses',
@@ -9,19 +8,22 @@ import {FormModel} from '../models/form-model';
     Form
   ],
   templateUrl: './courses.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './courses.css',
 })
 export class Courses {
-
-  constructor(private navService: NavService) { }
-
-  begginerCourse: FormModel = new FormModel("Početni tečaj ponedjeljkom", "begginerForm");
-  advancedCourse: FormModel = new FormModel("Napredni tečaj srijedom", "advancedForm");
-  privateLesson: FormModel = new FormModel("Privatni tečaj", "privateForm");
-
-  ngOnInit() {
-    this.navService.checkCurrentRoute()
-  }
-
+  readonly beginnerCourse: FormModel = {
+    courseName: 'Početni tečaj ponedjeljkom',
+    formId: 'beginner-form',
+    detailsLabel: 'Napomene',
+  };
+  readonly advancedCourse: FormModel = {
+    courseName: 'Napredni tečaj srijedom',
+    formId: 'advanced-form',
+    detailsLabel: 'Napomene',
+  };
+  readonly privateLesson: FormModel = {
+    courseName: 'Privatni tečaj',
+    formId: 'private-form',
+    detailsLabel: 'Napomene',
+  };
 }

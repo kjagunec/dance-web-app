@@ -1,19 +1,10 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import {NavService} from '../services/nav-service';
+import { Component } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 
 @Component({
   selector: 'app-about',
-  imports: [],
+  imports: [NgOptimizedImage],
   templateUrl: './about.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './about.css',
 })
-export class About {
-
-  constructor(private navService: NavService) { }
-
-  ngOnInit() {
-    this.navService.checkCurrentRoute()
-  }
-
-}
+export class About {}
