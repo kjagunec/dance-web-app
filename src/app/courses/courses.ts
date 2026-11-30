@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Form } from '../form/form';
 import { FormModel } from '../models/form-model';
+import { CourseService } from '../services/course-service';
 
 @Component({
   selector: 'app-courses',
@@ -11,6 +12,8 @@ import { FormModel } from '../models/form-model';
   styleUrl: './courses.css',
 })
 export class Courses {
+  readonly courseService = inject(CourseService);
+
   readonly beginnerCourse: FormModel = {
     courseName: 'Početni tečaj ponedjeljkom',
     formId: 'beginner-form',
