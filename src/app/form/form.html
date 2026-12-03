@@ -1,10 +1,10 @@
 <form
   class="mt-3 border border-secondary-subtle rounded p-3"
   [class.collapse]="collapsible()"
-  [id]="form().formId"
+  [id]="formId()"
   (submit)="onSubmit($event)"
   novalidate>
-  @if (form().courseName) {
+  @if (course()) {
     <h4 class="mb-3 h5">{{ formTitle() }}</h4>
   } @else {
     <h2 class="mb-3 h5">{{ formTitle() }}</h2>
@@ -13,15 +13,15 @@
     <input
       class="form-control"
       type="text"
-      [id]="form().formId + '-name'"
+      [id]="formId() + '-name'"
       [formField]="registrationForm.name"
       [class.is-invalid]="registrationForm.name().touched() && registrationForm.name().invalid()"
       [attr.aria-invalid]="registrationForm.name().touched() && registrationForm.name().invalid() ? 'true' : null"
-      [attr.aria-describedby]="form().formId + '-name-error'"
+      [attr.aria-describedby]="formId() + '-name-error'"
       autocomplete="given-name"
       placeholder="Ime">
-    <label [for]="form().formId + '-name'">Ime*</label>
-    <div class="invalid-feedback" [id]="form().formId + '-name-error'">
+    <label [for]="formId() + '-name'">Ime*</label>
+    <div class="invalid-feedback" [id]="formId() + '-name-error'">
       @if (registrationForm.name().touched() && registrationForm.name().invalid()) {
         Unesite ime.
       }
@@ -31,15 +31,15 @@
     <input
       class="form-control"
       type="text"
-      [id]="form().formId + '-surname'"
+      [id]="formId() + '-surname'"
       [formField]="registrationForm.surname"
       [class.is-invalid]="registrationForm.surname().touched() && registrationForm.surname().invalid()"
       [attr.aria-invalid]="registrationForm.surname().touched() && registrationForm.surname().invalid() ? 'true' : null"
-      [attr.aria-describedby]="form().formId + '-surname-error'"
+      [attr.aria-describedby]="formId() + '-surname-error'"
       autocomplete="family-name"
       placeholder="Prezime">
-    <label [for]="form().formId + '-surname'">Prezime*</label>
-    <div class="invalid-feedback" [id]="form().formId + '-surname-error'">
+    <label [for]="formId() + '-surname'">Prezime*</label>
+    <div class="invalid-feedback" [id]="formId() + '-surname-error'">
       @if (registrationForm.surname().touched() && registrationForm.surname().invalid()) {
         Unesite prezime.
       }
@@ -49,15 +49,15 @@
     <input
       class="form-control"
       type="email"
-      [id]="form().formId + '-email'"
+      [id]="formId() + '-email'"
       [formField]="registrationForm.email"
       [class.is-invalid]="registrationForm.email().touched() && registrationForm.email().invalid()"
       [attr.aria-invalid]="registrationForm.email().touched() && registrationForm.email().invalid() ? 'true' : null"
-      [attr.aria-describedby]="form().formId + '-email-error'"
+      [attr.aria-describedby]="formId() + '-email-error'"
       autocomplete="email"
       placeholder="ime@primjer.hr">
-    <label [for]="form().formId + '-email'">E-pošta*</label>
-    <div class="invalid-feedback" [id]="form().formId + '-email-error'">
+    <label [for]="formId() + '-email'">E-pošta*</label>
+    <div class="invalid-feedback" [id]="formId() + '-email-error'">
       @if (registrationForm.email().touched() && registrationForm.email().invalid()) {
         Unesite valjanu adresu e-pošte.
       }
@@ -67,53 +67,53 @@
     <input
       class="form-control"
       type="tel"
-      [id]="form().formId + '-phone'"
+      [id]="formId() + '-phone'"
       [formField]="registrationForm.phoneNumber"
       [class.is-invalid]="registrationForm.phoneNumber().touched() && registrationForm.phoneNumber().invalid()"
       [attr.aria-invalid]="registrationForm.phoneNumber().touched() && registrationForm.phoneNumber().invalid() ? 'true' : null"
-      [attr.aria-describedby]="form().formId + '-phone-error'"
+      [attr.aria-describedby]="formId() + '-phone-error'"
       autocomplete="tel"
       placeholder="+385 91 234 5678">
-    <label [for]="form().formId + '-phone'">Broj telefona*</label>
-    <div class="invalid-feedback" [id]="form().formId + '-phone-error'">
+    <label [for]="formId() + '-phone'">Broj telefona*</label>
+    <div class="invalid-feedback" [id]="formId() + '-phone-error'">
       @if (registrationForm.phoneNumber().touched() && registrationForm.phoneNumber().invalid()) {
         Unesite broj telefona.
       }
     </div>
   </div>
-  @if (form().courseName) {
+  @if (course()) {
     <div class="form-floating mb-3">
       <input
         class="form-control"
         type="text"
-        [id]="form().formId + '-course'"
-        [value]="form().courseName"
+        [id]="formId() + '-course'"
+        [value]="course()?.title"
         readonly>
-      <label [for]="form().formId + '-course'">Odabrani tečaj</label>
+      <label [for]="formId() + '-course'">Odabrani tečaj</label>
     </div>
   }
   <div class="form-floating mb-3">
     <textarea
       class="form-control"
-      [placeholder]="form().detailsLabel"
-      [id]="form().formId + '-details'"
+      [placeholder]="detailsLabel()"
+      [id]="formId() + '-details'"
       [formField]="registrationForm.details"
       rows="4"></textarea>
-    <label [for]="form().formId + '-details'">{{ form().detailsLabel }}</label>
+    <label [for]="formId() + '-details'">{{ detailsLabel() }}</label>
   </div>
   <div class="form-check mb-3">
     <input
       class="form-check-input"
       type="checkbox"
-      [id]="form().formId + '-consent'"
+      [id]="formId() + '-consent'"
       [formField]="registrationForm.consent"
       [class.is-invalid]="registrationForm.consent().touched() && registrationForm.consent().invalid()"
       [attr.aria-invalid]="registrationForm.consent().touched() && registrationForm.consent().invalid() ? 'true' : null"
-      [attr.aria-describedby]="form().formId + '-consent-error'">
-    <label class="form-check-label" [for]="form().formId + '-consent'">
+      [attr.aria-describedby]="formId() + '-consent-error'">
+    <label class="form-check-label" [for]="formId() + '-consent'">
       Slažem se s upotrebom osobnih podataka*
     </label>
-    <div class="invalid-feedback" [id]="form().formId + '-consent-error'">
+    <div class="invalid-feedback" [id]="formId() + '-consent-error'">
       @if (registrationForm.consent().touched() && registrationForm.consent().invalid()) {
         Potvrdite suglasnost za obradu osobnih podataka.
       }
@@ -125,8 +125,8 @@
       type="button"
       class="btn btn-outline-gold ms-2"
       data-bs-toggle="collapse"
-      [attr.data-bs-target]="'#' + form().formId"
+      [attr.data-bs-target]="'#' + formId()"
       aria-expanded="false"
-      [attr.aria-controls]="form().formId">Odustani</button>
+      [attr.aria-controls]="formId()">Odustani</button>
   }
 </form>

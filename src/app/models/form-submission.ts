@@ -1,9 +1,3 @@
-export interface FormModel {
-  readonly courseName?: string;
-  readonly detailsLabel: string;
-  readonly formId: string;
-}
-
 export interface FormSubmission {
   readonly consent: boolean;
   readonly courseName: string;

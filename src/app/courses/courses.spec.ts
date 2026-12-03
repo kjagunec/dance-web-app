@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { environment } from '../../environments/environment';
 
 import { Courses } from './courses';
 
@@ -8,12 +11,17 @@ describe('Courses', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Courses]
+      imports: [Courses],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     })
     .compileComponents();
 
     fixture = TestBed.createComponent(Courses);
     component = fixture.componentInstance;
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.API_URL.replace(/\/$/, '')}/api/courses`)
+      .flush([]);
     await fixture.whenStable();
   });
 

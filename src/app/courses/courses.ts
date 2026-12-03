@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Form } from '../form/form';
-import { FormModel } from '../models/form-model';
+import { CourseService } from '../services/course-service';
+import {FormGroup} from '@angular/forms';
 
 @Component({
   selector: 'app-courses',
@@ -11,19 +12,5 @@ import { FormModel } from '../models/form-model';
   styleUrl: './courses.css',
 })
 export class Courses {
-  readonly beginnerCourse: FormModel = {
-    courseName: 'Početni tečaj ponedjeljkom',
-    formId: 'beginner-form',
-    detailsLabel: 'Napomene',
-  };
-  readonly advancedCourse: FormModel = {
-    courseName: 'Napredni tečaj srijedom',
-    formId: 'advanced-form',
-    detailsLabel: 'Napomene',
-  };
-  readonly privateLesson: FormModel = {
-    courseName: 'Privatni tečaj',
-    formId: 'private-form',
-    detailsLabel: 'Napomene',
-  };
+  readonly courseService = inject(CourseService);
 }

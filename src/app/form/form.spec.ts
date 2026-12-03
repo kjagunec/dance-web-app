@@ -13,11 +13,8 @@ describe('Form', () => {
     .compileComponents();
 
     fixture = TestBed.createComponent(Form);
-    fixture.componentRef.setInput('form', {
-      formId: 'test-form',
-      courseName: 'Test course',
-      detailsLabel: 'Napomene',
-    });
+    fixture.componentRef.setInput('formId', 'test-form');
+    fixture.componentRef.setInput('courseName', 'Test course');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -27,10 +24,9 @@ describe('Form', () => {
   });
 
   it('should keep the contact form visible by default', () => {
-    fixture.componentRef.setInput('form', {
-      formId: 'contact-form',
-      detailsLabel: 'Upit',
-    });
+    fixture.componentRef.setInput('formId', 'contact-form');
+    fixture.componentRef.setInput('detailsLabel', 'Upit');
+    fixture.componentRef.setInput('courseName', undefined);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('form').classList.contains('collapse')).toBe(false);
@@ -39,11 +35,8 @@ describe('Form', () => {
 
   it('should collapse course forms when requested by the parent', () => {
     const courseFixture = TestBed.createComponent(Form);
-    courseFixture.componentRef.setInput('form', {
-      formId: 'course-form',
-      courseName: 'Početni tečaj',
-      detailsLabel: 'Napomene',
-    });
+    courseFixture.componentRef.setInput('formId', 'course-form');
+    courseFixture.componentRef.setInput('courseName', 'Početni tečaj');
     courseFixture.componentRef.setInput('collapsible', true);
     courseFixture.detectChanges();
 
@@ -51,19 +44,33 @@ describe('Form', () => {
     expect(courseFixture.nativeElement.querySelector('h4')?.textContent).toContain('Prijava za početni tečaj');
   });
 
+  it('should use the selected API course in its heading and model', () => {
+    const courseFixture = TestBed.createComponent(Form);
+    courseFixture.componentRef.setInput('formId', 'api-course-form');
+    courseFixture.componentRef.setInput('course', {
+      id: 42,
+      title: 'Salsa početni tečaj',
+      description: 'Početni tečaj salse.',
+      time: '20:00',
+      day: 'Ponedjeljak',
+      location: 'Ilica 168',
+      price: 45,
+    });
+    courseFixture.detectChanges();
+
+    expect(courseFixture.nativeElement.querySelector('h4')?.textContent).toContain(
+      'Prijava za salsa početni tečaj',
+    );
+    expect(courseFixture.componentInstance.model().courseName).toBe('Salsa početni tečaj');
+  });
+
   it('should use unique field ids for each form instance', () => {
     const first = TestBed.createComponent(Form);
-    first.componentRef.setInput('form', {
-      formId: 'first-form',
-      courseName: 'First course',
-      detailsLabel: 'Napomene',
-    });
+    first.componentRef.setInput('formId', 'first-form');
+    first.componentRef.setInput('courseName', 'First course');
     const second = TestBed.createComponent(Form);
-    second.componentRef.setInput('form', {
-      formId: 'second-form',
-      courseName: 'Second course',
-      detailsLabel: 'Napomene',
-    });
+    second.componentRef.setInput('formId', 'second-form');
+    second.componentRef.setInput('courseName', 'Second course');
     first.detectChanges();
     second.detectChanges();
 
