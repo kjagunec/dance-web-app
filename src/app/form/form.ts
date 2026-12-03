@@ -1,6 +1,7 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
-import { FormModel, FormSubmission } from '../models/form-model';
+import { Course } from '../models/course';
+import { FormSubmission } from '../models/form-submission';
 
 @Component({
   selector: 'app-form',
@@ -9,13 +10,15 @@ import { FormModel, FormSubmission } from '../models/form-model';
   styleUrl: './form.css',
 })
 export class Form {
-  readonly form = input.required<FormModel>();
+  readonly course = input<Course>();
+  readonly formId = input.required<string>();
+  readonly detailsLabel = input('Napomene');
   readonly collapsible = input(false);
   readonly submitted = output<FormSubmission>();
   readonly formTitle = computed(() => {
-    const config = this.form();
-    return config.courseName
-      ? `Prijava za ${config.courseName.toLowerCase()}`
+    const courseName = this.course()?.title;
+    return courseName
+      ? `Prijava za ${courseName.toLowerCase()}`
       : 'Javite nam se!';
   });
   readonly model = linkedSignal(() => ({
@@ -23,7 +26,7 @@ export class Form {
     surname: '',
     email: '',
     phoneNumber: '',
-    courseName: this.form().courseName ?? '',
+    courseName: this.course()?.title ?? '',
     details: '',
     consent: false,
   }));

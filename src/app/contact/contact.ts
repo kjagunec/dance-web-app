@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { Form } from '../form/form';
-import { FormModel } from '../models/form-model';
 
 @Component({
   selector: 'app-contact',
@@ -9,8 +8,4 @@ import { FormModel } from '../models/form-model';
   styleUrl: './contact.css',
 })
 export class Contact {
-  readonly contactForm: FormModel = {
-    formId: 'contact-form',
-    detailsLabel: 'Upit',
-  };
 }

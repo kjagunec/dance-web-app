@@ -5,7 +5,7 @@ export const CourseSchema = z.object({
   title: z.string(),
   description: z.string(),
   time: z.string(),
-  date: z.string(),
+  day: z.string(),
   location: z.string(),
   price: z.union([z.number(), z.string()]),
 });

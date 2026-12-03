@@ -8,68 +8,97 @@
       </span>
   </p>
   <section class="row g-4 pb-5 border-bottom">
-    <div class="col-12 col-lg-6">
-      <div class="card">
-        <div class="card-body bg-gold">
-          <h3 class="card-title h5"><B>Početni</B> tečaj standardnih, latinskoameričkih i društvenih plesova (6 sati mjesečno) | PONEDJELJKOM</h3>
-          <div class="card-text">
-            <p>Disco fox, Salsa, Cha Cha Cha, Foxtrot, Rumba, Engleski valcer, Bečki valcer, Tango, Samba, Rock´n´Roll</p>
-            <p class="fw-semibold">Informacije</p>
-            <ul>
-              <li>Tečaj se održava jedan put tjedno po 90min (6 sati mjesečno)</li>
-              <li>Vrijeme održavanja: <b>20:00 - 21:30h</b></li>
-              <li>Termin održavanja: <b>PONEDJELJAK</b></li>
-              <li>Lokacija: Ilica 168, 1. kat</li>
-              <li>Cijena: <b>45€</b> (za 4 termina po 1.5h)</li>
-            </ul>
-            <p class="fw-bold">UPISI U TIJEKU! BROJ POLAZNIKA JE OGRANIČEN</p>
-          </div>
-        </div>
-        <div class="card-footer bg-white d-flex">
-          <button
-            class="btn btn-gold mx-auto w-50"
-            type="button"
-            data-bs-toggle="collapse"
-            [attr.data-bs-target]="'#' + beginnerCourse.formId"
-            aria-expanded="false"
-            [attr.aria-controls]="beginnerCourse.formId">Prijavi se na tečaj</button>
-        </div>
+    @if (courseService.courses.isLoading()) {
+      <p role="status">Učitavanje tečajeva...</p>
+    } @else if (courseService.courses.error()) {
+      <div class="alert alert-danger" role="alert">
+        <p class="mb-2">Tečajeve trenutno nije moguće učitati.</p>
+        <button type="button" class="btn btn-outline-danger" (click)="courseService.reload()">
+          Pokušaj ponovno
+        </button>
       </div>
-      <app-form [form]="beginnerCourse" [collapsible]="true"></app-form>
-    </div>
-    <div class="col-12 col-lg-6">
-      <div class="card">
-        <div class="card-body bg-gold">
-          <h3 class="card-title h5"><B>Napredni</B> tečaj standardnih, latinskoameričkih i društvenih plesova (6 sati mjesečno) | SRIJEDOM</h3>
-          <div class="card-text">
-            <p>Disco fox, Salsa, Cha Cha Cha, Foxtrot, Rumba, Engleski valcer, Bečki valcer, Tango, Samba, Rock´n´Roll</p>
-            <p class="fw-semibold">Informacije</p>
-            <ul>
-              <li>Tečaj se održava jedan put tjedno po 90min (6 sati mjesečno)</li>
-              <li>Vrijeme održavanja: <b>20:00 - 21:30h</b></li>
-              <li>Termin održavanja: <b>SRIJEDA</b></li>
-              <li>Lokacija: Ilica 168, 1. kat</li>
-              <li>Cijena: <b>45€</b> (za 4 termina po 1.5h)</li>
-            </ul>
-            <p class="fw-bold">UPISI U TIJEKU! BROJ POLAZNIKA JE OGRANIČEN</p>
+    } @else {
+      @for (course of courseService.courses.value(); track course.id) {
+        <div class="col-12 col-lg-6">
+          <div class="card">
+            <div class="card-body bg-gold">
+              <h3 class="card-title h5">{{ course.title }}</h3>
+              <div class="card-text">
+                <p> {{ course.description }} </p>
+                <p class="fw-semibold">Informacije:</p>
+                <ul>
+                  <li>Vrijeme održavanja: <b>{{ course.time }}</b></li>
+                  <li>Termin održavanja: <b>{{ course.day }}</b></li>
+                  <li>Lokacija: {{ course.location }}</li>
+                  <li>Cijena: {{ course.price }}</li>
+                </ul>
+                <p class="fw-bold">UPISI U TIJEKU! BROJ POLAZNIKA JE OGRANIČEN</p>
+              </div>
+            </div>
+            <div class="card-footer bg-white d-flex">
+              <button
+                class="btn btn-gold mx-auto w-50"
+                type="button"
+                data-bs-toggle="collapse"
+                [attr.data-bs-target]="'#course-' + course.id + '-form'"
+                aria-expanded="false"
+                [attr.aria-controls]="'course-' + course.id + '-form'">Prijavi se na tečaj
+              </button>
+            </div>
           </div>
+          <app-form
+            [course]="course"
+            [formId]="'course-' + course.id + '-form'"
+            [collapsible]="true"></app-form>
         </div>
-        <div class="card-footer bg-white d-flex">
-          <button
-            class="btn btn-gold mx-auto w-50"
-            type="button"
-            data-bs-toggle="collapse"
-            [attr.data-bs-target]="'#' + advancedCourse.formId"
-            aria-expanded="false"
-            [attr.aria-controls]="advancedCourse.formId">Prijavi se na tečaj</button>
-        </div>
-      </div>
-      <app-form [form]="advancedCourse" [collapsible]="true"></app-form>
-    </div>
+      }
+    }
   </section>
   <h2 class="my-3 h4">Privatni satovi</h2>
   <section class="row g-4">
-    <div class="col-12 col-lg-6">
+    @if (courseService.coursesPrivate.isLoading()) {
+      <p role="status">Učitavanje privatnih tečajeva...</p>
+    } @else if (courseService.coursesPrivate.error() || !courseService.coursesPrivate.hasValue()) {
+      <div class="alert alert-danger" role="alert">
+        <p class="mb-2">Privatne tečajeve trenutno nije moguće učitati.</p>
+        <button type="button" class="btn btn-outline-danger" (click)="courseService.reload()">
+          Pokušaj ponovno
+        </button>
+      </div>
+    } @else {
+      <div class="col-12 col-lg-6">
+        <div class="card">
+          <div class="card-body bg-gold">
+            <h3 class="card-title h5">{{ courseService.coursesPrivate.value().title }}</h3>
+            <div class="card-text">
+              <p> {{ courseService.coursesPrivate.value().description }} </p>
+              <p class="fw-semibold">Informacije:</p>
+              <ul>
+                <li>Vrijeme održavanja: <b>{{ courseService.coursesPrivate.value().time }}</b></li>
+                <li>Termin održavanja: <b>{{ courseService.coursesPrivate.value().day }}</b></li>
+                <li>Lokacija: {{ courseService.coursesPrivate.value().location }}</li>
+                <li>Cijena: {{ courseService.coursesPrivate.value().price }}</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card-footer bg-white d-flex">
+            <button
+              class="btn btn-gold mx-auto w-50"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#private-form"
+              aria-expanded="false"
+              aria-controls="private-form">Prijavi se
+            </button>
+          </div>
+        </div>
+          <app-form
+            formId="private-form"
+            [course]="courseService.coursesPrivate.value()"
+            [collapsible]="true"></app-form>
+      </div>
+    }
+    <!--<div class="col-12 col-lg-6">
       <div class="card">
         <div class="card-body bg-gold">
           <h3 class="card-title h5">Privatni satovi za parove i mladence</h3>
@@ -89,12 +118,16 @@
             class="btn btn-gold mx-auto w-50"
             type="button"
             data-bs-toggle="collapse"
-            [attr.data-bs-target]="'#' + privateLesson.formId"
+            data-bs-target="#private-form"
             aria-expanded="false"
-            [attr.aria-controls]="privateLesson.formId">Prijavi se</button>
+            aria-controls="private-form">Prijavi se
+          </button>
         </div>
       </div>
-      <app-form [form]="privateLesson" [collapsible]="true"></app-form>
-    </div>
+      <app-form
+        formId="private-form"
+        [course]="courseService.coursesPrivate.value()"
+        [collapsible]="true"></app-form>
+    </div>-->
   </section>
 </div>
