@@ -1,7 +1,9 @@
-import { Component, computed, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { Course } from '../models/course';
 import { FormSubmission } from '../models/form-submission';
+import { Submission, SubmissionSchema } from '../models/submission';
+import { SubmissionService } from '../services/submission-service';
 
 @Component({
   selector: 'app-form',
@@ -10,11 +12,14 @@ import { FormSubmission } from '../models/form-submission';
   styleUrl: './form.css',
 })
 export class Form {
+  private readonly submissionService = inject(SubmissionService);
+
   readonly course = input<Course>();
   readonly formId = input.required<string>();
   readonly detailsLabel = input('Napomene');
   readonly collapsible = input(false);
   readonly submitted = output<FormSubmission>();
+  readonly submissionStatus = signal<'idle' | 'submitting' | 'success' | 'error'>('idle');
   readonly formTitle = computed(() => {
     const courseName = this.course()?.title;
     return courseName
@@ -43,7 +48,38 @@ export class Form {
     event.preventDefault();
     await submit(this.registrationForm, {
       action: async (fields) => {
-        this.submitted.emit(fields().value());
+        const values = fields().value();
+        const course = this.course();
+
+        if (!course) {
+          this.submitted.emit(values);
+          return;
+        }
+
+        const result = SubmissionSchema.safeParse({
+          'e-mail': values.email,
+          name: values.name,
+          surname: values.surname,
+          phone: values.phoneNumber,
+          courseId: course.id,
+          note: values.details,
+        });
+
+        if (!result.success) {
+          console.error('Invalid course submission data.', result.error);
+          this.submissionStatus.set('error');
+          return;
+        }
+
+        this.submissionStatus.set('submitting');
+        try {
+          await this.submissionService.create(result.data);
+          this.submissionStatus.set('success');
+          this.submitted.emit(values);
+        } catch (error) {
+          console.error('Unable to submit course registration.', error);
+          this.submissionStatus.set('error');
+        }
       },
       onInvalid: (fields) => {
         fields().markAsTouched();
