@@ -127,7 +127,13 @@
     }
   </button>
   @if (submissionStatus() === 'success') {
-    <p class="mt-3 mb-0 text-success" role="status">Prijava je uspješno poslana.</p>
+    <p class="mt-3 mb-0 text-success" role="status">
+      @if (inquiry()) {
+        Vaša poruka je uspješno poslana.
+      } @else {
+        Prijava je uspješno poslana.
+      }
+    </p>
   } @else if (submissionStatus() === 'error') {
     <p class="mt-3 mb-0 text-danger" role="alert">
       Prijavu nije bilo moguće poslati. Provjerite podatke i pokušajte ponovno.

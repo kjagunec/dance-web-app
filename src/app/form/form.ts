@@ -2,7 +2,9 @@ import { Component, computed, inject, input, linkedSignal, output, signal } from
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { Course } from '../models/course';
 import { FormSubmission } from '../models/form-submission';
+import { Inquiry, InquirySchema } from '../models/inquiry';
 import { Submission, SubmissionSchema } from '../models/submission';
+import { InquiryService } from '../services/inquiry-service';
 import { SubmissionService } from '../services/submission-service';
 
 @Component({
@@ -13,8 +15,10 @@ import { SubmissionService } from '../services/submission-service';
 })
 export class Form {
   private readonly submissionService = inject(SubmissionService);
+  private readonly inquiryService = inject(InquiryService);
 
   readonly course = input<Course>();
+  readonly inquiry = input(false);
   readonly formId = input.required<string>();
   readonly detailsLabel = input('Napomene');
   readonly collapsible = input(false);
@@ -50,6 +54,33 @@ export class Form {
       action: async (fields) => {
         const values = fields().value();
         const course = this.course();
+
+        if (this.inquiry()) {
+          const result = InquirySchema.safeParse({
+            'e-mail': values.email,
+            name: values.name,
+            surname: values.surname,
+            phone: values.phoneNumber,
+            text: values.details,
+          });
+
+          if (!result.success) {
+            console.error('Invalid inquiry data.', result.error);
+            this.submissionStatus.set('error');
+            return;
+          }
+
+          this.submissionStatus.set('submitting');
+          try {
+            await this.inquiryService.create(result.data);
+            this.submissionStatus.set('success');
+            this.submitted.emit(values);
+          } catch (error) {
+            console.error('Unable to submit inquiry.', error);
+            this.submissionStatus.set('error');
+          }
+          return;
+        }
 
         if (!course) {
           this.submitted.emit(values);

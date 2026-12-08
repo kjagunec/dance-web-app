@@ -163,7 +163,7 @@ describe('Form', () => {
       'e-mail': 'ana@example.com',
       name: 'Ana',
       surname: 'Horvat',
-      phone: 385911234567,
+      phone: '+385 91 123 4567',
       courseId: 42,
       note: 'Napomena',
     });
@@ -171,5 +171,37 @@ describe('Form', () => {
     await submitted;
 
     expect(courseFixture.componentInstance.submissionStatus()).toBe('success');
+  });
+
+  it('posts contact form values as an inquiry', async () => {
+    fixture.componentRef.setInput('inquiry', true);
+    fixture.componentInstance.model.set({
+      name: 'Ana',
+      surname: 'Horvat',
+      email: 'ana@example.com',
+      phoneNumber: '+385 91 123 4567',
+      courseName: '',
+      details: 'Molim više informacija.',
+      consent: true,
+    });
+
+    const submitted = fixture.componentInstance.onSubmit(new SubmitEvent('submit'));
+    await TestBed.tick();
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      `${environment.API_URL.replace(/\/$/, '')}/api/inquiries`,
+    );
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      'e-mail': 'ana@example.com',
+      name: 'Ana',
+      surname: 'Horvat',
+      phone: '+385 91 123 4567',
+      text: 'Molim više informacija.',
+    });
+    request.flush(null);
+    await submitted;
+
+    expect(fixture.componentInstance.submissionStatus()).toBe('success');
   });
 });
