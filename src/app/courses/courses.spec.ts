@@ -22,6 +22,17 @@ describe('Courses', () => {
     TestBed.inject(HttpTestingController)
       .expectOne(`${environment.API_URL.replace(/\/$/, '')}/api/courses`)
       .flush([]);
+    TestBed.inject(HttpTestingController)
+      .expectOne(`${environment.API_URL.replace(/\/$/, '')}/api/courses/private`)
+      .flush({
+        id: 999,
+        title: 'Private lessons',
+        description: '',
+        time: '',
+        day: '',
+        location: '',
+        price: 45,
+      });
     await fixture.whenStable();
   });
 

@@ -39,12 +39,33 @@ describe('CourseService', () => {
     httpTesting
       .expectOne(`${environment.API_URL.replace(/\/$/, '')}/api/courses`)
       .flush(courses);
+    httpTesting.expectOne(`${environment.API_URL.replace(/\/$/, '')}/api/courses/private`).flush({
+      id: 999,
+      title: 'Private lessons',
+      description: '',
+      time: '',
+      day: '',
+      location: '',
+      price: 45,
+    });
     await TestBed.tick();
 
     expect(service.courses.value()).toEqual(courses);
   });
 
-  it('should reject a course with a missing required field', () => {
+  it('should reject a course with a missing required field', async () => {
+    await TestBed.tick();
+    httpTesting.expectOne(`${environment.API_URL.replace(/\/$/, '')}/api/courses`).flush([]);
+    httpTesting.expectOne(`${environment.API_URL.replace(/\/$/, '')}/api/courses/private`).flush({
+      id: 999,
+      title: 'Private lessons',
+      description: '',
+      time: '',
+      day: '',
+      location: '',
+      price: 45,
+    });
+
     const result = CourseListSchema.safeParse([
       {
         id: 1,

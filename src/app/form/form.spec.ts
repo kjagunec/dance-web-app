@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { environment } from '../../environments/environment';
 
 import { Form } from './form';
 
@@ -8,13 +11,13 @@ describe('Form', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Form]
+      imports: [Form],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     })
     .compileComponents();
 
     fixture = TestBed.createComponent(Form);
     fixture.componentRef.setInput('formId', 'test-form');
-    fixture.componentRef.setInput('courseName', 'Test course');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -26,7 +29,6 @@ describe('Form', () => {
   it('should keep the contact form visible by default', () => {
     fixture.componentRef.setInput('formId', 'contact-form');
     fixture.componentRef.setInput('detailsLabel', 'Upit');
-    fixture.componentRef.setInput('courseName', undefined);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('form').classList.contains('collapse')).toBe(false);
@@ -36,7 +38,15 @@ describe('Form', () => {
   it('should collapse course forms when requested by the parent', () => {
     const courseFixture = TestBed.createComponent(Form);
     courseFixture.componentRef.setInput('formId', 'course-form');
-    courseFixture.componentRef.setInput('courseName', 'Početni tečaj');
+    courseFixture.componentRef.setInput('course', {
+      id: 1,
+      title: 'Početni tečaj',
+      description: 'Opis',
+      time: '20:00',
+      day: 'Ponedjeljak',
+      location: 'Ilica 168',
+      price: 45,
+    });
     courseFixture.componentRef.setInput('collapsible', true);
     courseFixture.detectChanges();
 
@@ -67,10 +77,26 @@ describe('Form', () => {
   it('should use unique field ids for each form instance', () => {
     const first = TestBed.createComponent(Form);
     first.componentRef.setInput('formId', 'first-form');
-    first.componentRef.setInput('courseName', 'First course');
+    first.componentRef.setInput('course', {
+      id: 1,
+      title: 'First course',
+      description: '',
+      time: '',
+      day: '',
+      location: '',
+      price: 0,
+    });
     const second = TestBed.createComponent(Form);
     second.componentRef.setInput('formId', 'second-form');
-    second.componentRef.setInput('courseName', 'Second course');
+    second.componentRef.setInput('course', {
+      id: 2,
+      title: 'Second course',
+      description: '',
+      time: '',
+      day: '',
+      location: '',
+      price: 0,
+    });
     first.detectChanges();
     second.detectChanges();
 
@@ -85,7 +111,7 @@ describe('Form', () => {
       surname: 'Horvat',
       email: 'ana@example.com',
       phoneNumber: '+385911234567',
-      courseName: 'Test course',
+      courseName: '',
       details: 'Molim više informacija.',
       consent: true,
     });
@@ -97,9 +123,85 @@ describe('Form', () => {
       surname: 'Horvat',
       email: 'ana@example.com',
       phoneNumber: '+385911234567',
-      courseName: 'Test course',
+      courseName: '',
       details: 'Molim više informacija.',
       consent: true,
     });
+  });
+
+  it('posts a course registration using the selected course id', async () => {
+    const courseFixture = TestBed.createComponent(Form);
+    courseFixture.componentRef.setInput('formId', 'course-form');
+    courseFixture.componentRef.setInput('course', {
+      id: 42,
+      title: 'Salsa',
+      description: 'Početni tečaj.',
+      time: '20:00',
+      day: 'Ponedjeljak',
+      location: 'Ilica 168',
+      price: 45,
+    });
+    courseFixture.detectChanges();
+    courseFixture.componentInstance.model.set({
+      name: 'Ana',
+      surname: 'Horvat',
+      email: 'ana@example.com',
+      phoneNumber: '+385 91 123 4567',
+      courseName: 'Salsa',
+      details: 'Napomena',
+      consent: true,
+    });
+
+    const submitted = courseFixture.componentInstance.onSubmit(new SubmitEvent('submit'));
+    await TestBed.tick();
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      `${environment.API_URL.replace(/\/$/, '')}/api/submissions`,
+    );
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      'e-mail': 'ana@example.com',
+      name: 'Ana',
+      surname: 'Horvat',
+      phone: '+385 91 123 4567',
+      courseId: 42,
+      note: 'Napomena',
+    });
+    request.flush(null);
+    await submitted;
+
+    expect(courseFixture.componentInstance.submissionStatus()).toBe('success');
+  });
+
+  it('posts contact form values as an inquiry', async () => {
+    fixture.componentRef.setInput('inquiry', true);
+    fixture.componentInstance.model.set({
+      name: 'Ana',
+      surname: 'Horvat',
+      email: 'ana@example.com',
+      phoneNumber: '+385 91 123 4567',
+      courseName: '',
+      details: 'Molim više informacija.',
+      consent: true,
+    });
+
+    const submitted = fixture.componentInstance.onSubmit(new SubmitEvent('submit'));
+    await TestBed.tick();
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      `${environment.API_URL.replace(/\/$/, '')}/api/inquiries`,
+    );
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      'e-mail': 'ana@example.com',
+      name: 'Ana',
+      surname: 'Horvat',
+      phone: '+385 91 123 4567',
+      text: 'Molim više informacija.',
+    });
+    request.flush(null);
+    await submitted;
+
+    expect(fixture.componentInstance.submissionStatus()).toBe('success');
   });
 });
