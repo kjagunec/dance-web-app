@@ -1,26 +1,26 @@
-import { httpResource } from '@angular/common/http';
-import { Service } from '@angular/core';
-import { Course, CourseListSchema, CourseSchema } from '../models/course';
-import { environment } from '../../environments/environment';
+import { inject, resource, Service } from '@angular/core';
+import { Course } from '../models/course';
+import { SupabaseService } from './supabase-service';
 
 @Service()
 export class CourseService {
-  readonly courses = httpResource<Course[]>(
-    () => `${environment.API_URL.replace(/\/$/, '')}/api/courses`,
-    {
-      defaultValue: [],
-      parse: (value: unknown): Course[] => CourseListSchema.parse(value),
-    },
-  );
+  private readonly supabase = inject(SupabaseService);
 
-  readonly coursesPrivate = httpResource<Course>(
-    () => `${environment.API_URL.replace(/\/$/, '')}/api/courses/private`,
-    {
-      parse: (value: unknown): Course => CourseSchema.parse(value),
-    },
-  );
+  readonly courses = resource<Course[], void>({
+    loader: () => this.supabase.getCourses(),
+    defaultValue: [],
+  });
+
+  readonly coursesPrivate = resource<Course[], void>({
+    loader: () => this.supabase.getCoursesPrivate(),
+    defaultValue: [],
+  });
 
   reload(): void {
     this.courses.reload();
+  }
+
+  reloadPrivate(): void {
+    this.coursesPrivate.reload();
   }
 }

@@ -1,28 +1,35 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Course, CourseListSchema } from '../models/course';
+import { Course } from '../models/course';
 import { environment } from '../../environments/environment';
 import { CourseService } from './course-service';
+import { SupabaseService } from './supabase-service';
 
 describe('CourseService', () => {
   let service: CourseService;
   let httpTesting: HttpTestingController;
+  let mockCourses: Course[];
 
   beforeEach(() => {
+    mockCourses = [];
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: SupabaseService,
+          useValue: { getCourses: () => Promise.resolve(mockCourses) },
+        },
+      ],
     });
-
-    service = TestBed.inject(CourseService);
-    httpTesting = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
-    httpTesting.verify();
+    TestBed.inject(HttpTestingController).verify();
   });
 
-  it('should fetch courses from the configured API', async () => {
+  it('should fetch courses through Supabase', async () => {
     const courses: Course[] = [
       {
         id: 1,
@@ -35,10 +42,10 @@ describe('CourseService', () => {
       },
     ];
 
+    mockCourses = courses;
+    service = TestBed.inject(CourseService);
+    httpTesting = TestBed.inject(HttpTestingController);
     await TestBed.tick();
-    httpTesting
-      .expectOne(`${environment.API_URL.replace(/\/$/, '')}/api/courses`)
-      .flush(courses);
     httpTesting.expectOne(`${environment.API_URL.replace(/\/$/, '')}/api/courses/private`).flush({
       id: 999,
       title: 'Private lessons',
@@ -53,9 +60,14 @@ describe('CourseService', () => {
     expect(service.courses.value()).toEqual(courses);
   });
 
-  it('should reject a course with a missing required field', async () => {
+  it('should expose a Supabase load error', async () => {
+    const failure = new Error('Supabase request failed');
+    TestBed.overrideProvider(SupabaseService, {
+      useValue: { getCourses: () => Promise.reject(failure) },
+    });
+    service = TestBed.inject(CourseService);
+    httpTesting = TestBed.inject(HttpTestingController);
     await TestBed.tick();
-    httpTesting.expectOne(`${environment.API_URL.replace(/\/$/, '')}/api/courses`).flush([]);
     httpTesting.expectOne(`${environment.API_URL.replace(/\/$/, '')}/api/courses/private`).flush({
       id: 999,
       title: 'Private lessons',
@@ -65,14 +77,7 @@ describe('CourseService', () => {
       location: '',
       price: 45,
     });
-
-    const result = CourseListSchema.safeParse([
-      {
-        id: 1,
-        title: 'Početni tečaj',
-      },
-    ]);
-
-    expect(result.success).toBe(false);
+    await TestBed.tick();
+    expect(service.courses.error()).toBe(failure);
   });
 });
