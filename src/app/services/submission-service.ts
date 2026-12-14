@@ -1,15 +1,12 @@
-import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { Submission } from '../models/submission';
+import { SupabaseService } from './supabase-service';
 
 @Service()
 export class SubmissionService {
-  private readonly http = inject(HttpClient);
+  private readonly supabase = inject(SupabaseService);
 
-  create(submission: Submission): Promise<void> {
-    const url = `${environment.API_URL.replace(/\/$/, '')}/api/submissions`;
-    return firstValueFrom(this.http.post<void>(url, submission));
+  async create(submission: Submission): Promise<void> {
+    await this.supabase.addSubmission(submission);
   }
 }

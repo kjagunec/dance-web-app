@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
 import { Course, CourseListSchema, CourseSchema } from '../models/course';
 import {Inquiry} from '../models/inquiry';
+import {Submission} from '../models/submission';
 
 @Service()
 export class SupabaseService {
@@ -33,6 +34,14 @@ export class SupabaseService {
 
   async addInquiry(inquiry: Inquiry): Promise<void> {
     const { error } = await this.client.from('Inquiry').insert(inquiry);
+
+    if (error) {
+      throw error;
+    }
+  }
+
+  async addSubmission(submission: Submission): Promise<void> {
+    const { error } = await this.client.from('Submission').insert(submission);
 
     if (error) {
       throw error;
