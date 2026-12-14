@@ -2,6 +2,7 @@ import { Service } from '@angular/core';
 import { createClient } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
 import { Course, CourseListSchema, CourseSchema } from '../models/course';
+import {Inquiry} from '../models/inquiry';
 
 @Service()
 export class SupabaseService {
@@ -28,5 +29,13 @@ export class SupabaseService {
     }
 
     return CourseListSchema.parse(data);
+  }
+
+  async addInquiry(inquiry: Inquiry): Promise<void> {
+    const { error } = await this.client.from('Inquiry').insert(inquiry);
+
+    if (error) {
+      throw error;
+    }
   }
 }
