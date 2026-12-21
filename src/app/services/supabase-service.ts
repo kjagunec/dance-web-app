@@ -1,5 +1,5 @@
-import { Service } from '@angular/core';
-import { createClient } from '@supabase/supabase-js';
+import { Service, signal } from '@angular/core';
+import {createClient, User} from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
 import { Course, CourseListSchema, CourseSchema } from '../models/course';
 import {Inquiry} from '../models/inquiry';
@@ -11,6 +11,39 @@ export class SupabaseService {
     environment.supabaseUrl,
     environment.supabasePublishableKey,
   );
+
+  readonly user = signal<User | null>(null);
+  readonly authReady = signal(false);
+  readonly initializationError = signal('');
+
+  constructor() {
+    try {
+      this.client.auth.onAuthStateChange((_event, session) => {
+        this.user.set(session?.user ?? null);
+        this.authReady.set(true);
+      });
+    } catch (error) {
+      console.error('Unable to initialize Supabase auth.', error);
+      this.initializationError.set('Prijava trenutačno nije dostupna.');
+      this.authReady.set(true);
+    }
+  }
+
+  async signIn(email: string, password: string): Promise<void> {
+    const { error } = await this.client.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      throw error;
+    }
+  }
+
+  async signOut(): Promise<void> {
+    const { error } = await this.client.auth.signOut();
+
+    if (error) {
+      throw error;
+    }
+  }
 
   async getCourses(): Promise<Course[]> {
     const { data, error } = await this.client.from('Course').select('*').neq('id', 1);
