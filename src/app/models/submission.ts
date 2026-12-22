@@ -9,4 +9,6 @@ export const SubmissionSchema = z.object({
   note: z.string(),
 });
 
+export const SubmissionListSchema = z.array(SubmissionSchema);
+
 export type Submission = z.infer<typeof SubmissionSchema>;

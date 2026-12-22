@@ -99,4 +99,41 @@
       </div>
     }
   </section>
+  @if (supabaseService.authReady() && supabaseService.user()) {
+    <section class="my-5" aria-labelledby="my-submissions-title">
+      <h2 class="title-gold h3" id="my-submissions-title">Moje prijave</h2>
+      @if (submissions.isLoading()) {
+        <p role="status">Učitavanje vaših prijava...</p>
+      } @else if (submissions.error()) {
+        <div class="alert alert-danger" role="alert">
+          <p class="mb-2">Vaše prijave trenutačno nije moguće učitati.</p>
+          <button class="btn btn-outline-danger" type="button" (click)="submissions.reload()">
+            Pokušaj ponovno
+          </button>
+        </div>
+      } @else if (submissions.value().length === 0) {
+        <p>Još nemate prijava na tečajeve.</p>
+      } @else {
+        <div class="row g-3">
+          @for (submission of submissions.value(); track $index) {
+            <div class="col-12 col-lg-6">
+              <article class="card h-100">
+                <div class="card-body bg-gold">
+                  <h3 class="card-title h5">{{ submission.name }} {{ submission.surname }}</h3>
+                  <ul class="mb-0">
+                    <li>Broj tečaja: {{ submission.courseId }}</li>
+                    <li>Adresa e-pošte: {{ submission['e-mail'] }}</li>
+                    <li>Telefon: {{ submission.phone }}</li>
+                    @if (submission.note) {
+                      <li>Napomena: {{ submission.note }}</li>
+                    }
+                  </ul>
+                </div>
+              </article>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
 </div>

@@ -3,7 +3,7 @@ import {createClient, User} from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
 import { Course, CourseListSchema, CourseSchema } from '../models/course';
 import {Inquiry} from '../models/inquiry';
-import {Submission} from '../models/submission';
+import { Submission, SubmissionListSchema } from '../models/submission';
 
 @Service()
 export class SupabaseService {
@@ -79,5 +79,20 @@ export class SupabaseService {
     if (error) {
       throw error;
     }
+  }
+
+  async getSubmissionsByEmail(): Promise<Submission[]> {
+    const { data: { session } } = await this.client.auth.getSession();
+
+    const { data, error } = await this.client
+      .from('Submission')
+      .select('*')
+      .eq('e-mail', session?.user.email);
+
+    if (error) {
+      throw error;
+    }
+
+    return SubmissionListSchema.parse(data);
   }
 }
