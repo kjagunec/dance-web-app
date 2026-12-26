@@ -5,8 +5,6 @@
 
     @if (supabase.initializationError()) {
       <p class="text-danger mb-0" role="alert">{{ supabase.initializationError() }}</p>
-    } @else if (!supabase.authReady()) {
-      <p class="mb-0" role="status">Provjera prijave...</p>
     } @else if (supabase.user()) {
       <p class="mb-0" role="status">Prijavljeni ste kao {{ supabase.user()?.email }}.</p>
     } @else {

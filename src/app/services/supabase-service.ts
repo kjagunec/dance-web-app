@@ -13,19 +13,16 @@ export class SupabaseService {
   );
 
   readonly user = signal<User | null>(null);
-  readonly authReady = signal(false);
   readonly initializationError = signal('');
 
   constructor() {
     try {
       this.client.auth.onAuthStateChange((_event, session) => {
         this.user.set(session?.user ?? null);
-        this.authReady.set(true);
       });
     } catch (error) {
       console.error('Unable to initialize Supabase auth.', error);
       this.initializationError.set('Prijava trenutačno nije dostupna.');
-      this.authReady.set(true);
     }
   }
 
