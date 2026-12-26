@@ -1,4 +1,4 @@
-import {Component, effect, inject, OnInit, signal} from '@angular/core';
+import {Component, computed, effect, inject, OnInit, signal} from '@angular/core';
 import { Form } from '../form/form';
 import { CourseService } from '../services/course-service';
 import { SupabaseService } from '../services/supabase-service';
@@ -19,6 +19,17 @@ export class Courses implements OnInit {
   readonly supabaseService = inject(SupabaseService);
   readonly submissionService = inject(SubmissionService);
   readonly submissions = signal<Submission[]>([]);
+  readonly submittedCourseNames = computed(() => {
+    const courses = [
+      ...this.courseService.courses.value(),
+      ...this.courseService.coursesPrivate.value(),
+    ];
+
+    return this.submissions().map((submission) =>
+      courses.find((course) => String(course.id) === String(submission.courseId))?.title
+      ?? 'Naziv tečaja nije dostupan',
+    );
+  });
   readonly submissionsLoading = signal(false);
   readonly submissionsError = signal(false);
 

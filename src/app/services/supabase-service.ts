@@ -86,6 +86,8 @@ export class SupabaseService {
       .select('*')
       .eq('e-mail', session?.user.email);
 
+    console.log(session?.user);
+
     if (error) {
       throw error;
     }

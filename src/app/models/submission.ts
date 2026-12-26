@@ -6,7 +6,7 @@ export const SubmissionSchema = z.object({
   surname: z.string().min(1),
   phone: z.number().min(1),
   courseId: z.union([z.number().int().positive(), z.string().regex(/^\d+$/)]),
-  note: z.string().optional(),
+  note: z.string().nullable(),
 });
 
 export const SubmissionListSchema = z.array(SubmissionSchema);

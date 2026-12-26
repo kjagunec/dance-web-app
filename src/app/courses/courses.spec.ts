@@ -2,7 +2,6 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { Subject } from 'rxjs';
 import { Course } from '../models/course';
 import { Submission } from '../models/submission';
 import { CourseService } from '../services/course-service';
@@ -15,8 +14,7 @@ import { Courses } from './courses';
 describe('Courses', () => {
   let fixture: ComponentFixture<Courses>;
   const user = signal<{ email: string } | null>(null);
-  const submissionUpdates = new Subject<Submission[]>();
-  const checkSubmissionsByUser = vi.fn<() => Promise<void>>();
+  const checkSubmissionsByUser = vi.fn<() => Promise<Submission[]>>();
   const course: Course = {
     id: 3,
     title: 'Početni tečaj',
@@ -30,15 +28,14 @@ describe('Courses', () => {
     'e-mail': 'plesac@example.com',
     name: 'Ana',
     surname: 'Horvat',
-    phone: '+385 91 234 5678',
+    phone: 385911234567,
     courseId: 3,
     note: 'Početni tečaj',
   };
 
   beforeEach(async () => {
     user.set(null);
-    checkSubmissionsByUser.mockReset().mockResolvedValue(undefined);
-    submissionUpdates.next([]);
+    checkSubmissionsByUser.mockReset().mockResolvedValue([]);
 
     await TestBed.configureTestingModule({
       imports: [Courses],
@@ -69,7 +66,6 @@ describe('Courses', () => {
           provide: SubmissionService,
           useValue: {
             checkSubmissionsByUser,
-            getSubmissionsByUser: () => submissionUpdates.asObservable(),
           },
         },
         { provide: InquiryService, useValue: { create: vi.fn() } },
@@ -88,9 +84,7 @@ describe('Courses', () => {
   });
 
   it('loads and displays submissions when the user is logged in', async () => {
-    checkSubmissionsByUser.mockImplementation(async () => {
-      submissionUpdates.next([submission]);
-    });
+    checkSubmissionsByUser.mockResolvedValue([submission]);
 
     fixture.detectChanges();
     await fixture.whenStable();
@@ -101,8 +95,9 @@ describe('Courses', () => {
 
     expect(checkSubmissionsByUser).toHaveBeenCalledOnce();
     expect(fixture.nativeElement.textContent).toContain('Moje prijave');
-    expect(fixture.nativeElement.textContent).toContain('Ana Horvat');
-    expect(fixture.nativeElement.textContent).toContain('Broj tečaja: 3');
+    expect(fixture.nativeElement.textContent).toContain('Početni tečaj');
+    expect(fixture.nativeElement.textContent).not.toContain('Ana Horvat');
+    expect(fixture.nativeElement.textContent).not.toContain('plesac@example.com');
   });
 
   it('refreshes submissions after a course form reports a successful submission', async () => {
@@ -116,9 +111,9 @@ describe('Courses', () => {
       name: submission.name,
       surname: submission.surname,
       email: submission['e-mail'],
-      phoneNumber: submission.phone,
+      phoneNumber: String(submission.phone),
       courseName: course.title,
-      details: submission.note,
+      details: submission.note ?? '',
       consent: true,
     });
 

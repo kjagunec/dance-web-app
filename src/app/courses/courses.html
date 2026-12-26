@@ -15,25 +15,11 @@
       } @else if (submissions().length === 0) {
         <p>Još nemate prijava na tečajeve.</p>
       } @else {
-        <div class="row g-3">
-          @for (submission of submissions(); track $index) {
-            <div class="col-12 col-lg-6">
-              <article class="card h-100">
-                <div class="card-body bg-gold">
-                  <h3 class="card-title h5">{{ submission.name }} {{ submission.surname }}</h3>
-                  <ul class="mb-0">
-                    <li>Broj tečaja: {{ submission.courseId }}</li>
-                    <li>Adresa e-pošte: {{ submission['e-mail'] }}</li>
-                    <li>Telefon: {{ submission.phone }}</li>
-                    @if (submission.note) {
-                      <li>Napomena: {{ submission.note }}</li>
-                    }
-                  </ul>
-                </div>
-              </article>
-            </div>
+        <ul class="mb-0">
+          @for (courseName of submittedCourseNames(); track $index) {
+            <li>{{ courseName }}</li>
           }
-        </div>
+        </ul>
       }
     </section>
   }
