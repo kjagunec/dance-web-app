@@ -9,4 +9,6 @@ export const routes: Routes = [
   { path: 'o-nama', loadComponent: () => import('./about/about').then(({ About }) => About) },
   { path: 'tecajevi', loadComponent: () => import('./courses/courses').then(({ Courses }) => Courses) },
   { path: 'kontakt', loadComponent: () => import('./contact/contact').then(({ Contact }) => Contact) },
+  { path: 'login', loadComponent: () => import('./login/login').then(({ Login }) => Login) },
+  { path: 'register', loadComponent: () => import('./register/register').then(({ Register }) => Register) },
 ];

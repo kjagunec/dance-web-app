@@ -1,5 +1,28 @@
 <div class="container mt-5">
   <h1 class="title-gold h2">Tečajevi</h1>
+  @if (supabaseService.user()) {
+    <section class="my-5" aria-labelledby="my-submissions-title">
+      <h2 class="title-gold h3" id="my-submissions-title">Moje prijave</h2>
+      @if (submissionsLoading()) {
+        <p role="status">Učitavanje vaših prijava...</p>
+      } @else if (submissionsError()) {
+        <div class="alert alert-danger" role="alert">
+          <p class="mb-2">Vaše prijave trenutačno nije moguće učitati.</p>
+          <button class="btn btn-outline-danger" type="button" (click)="refreshSubmissions()">
+            Pokušaj ponovno
+          </button>
+        </div>
+      } @else if (submissions().length === 0) {
+        <p>Još nemate prijava na tečajeve.</p>
+      } @else {
+        <ul class="mb-0">
+          @for (courseName of submittedCourseNames(); track $index) {
+            <li>{{ courseName }}</li>
+          }
+        </ul>
+      }
+    </section>
+  }
   <h2 class="h4">Standardni plesovi</h2>
   <p class="position-relative my-4 py-3 bg-purple rounded-2 ps-3">
     Trenutno vrijedi akcija za sve studente i umirovljenike! <b>35€</b> (za 6h mjesečno)
@@ -49,7 +72,8 @@
           <app-form
             [course]="course"
             [formId]="'course-' + course.id + '-form'"
-            [collapsible]="true"></app-form>
+            [collapsible]="true"
+            (submitted)="refreshSubmissions()"></app-form>
         </div>
       }
     }

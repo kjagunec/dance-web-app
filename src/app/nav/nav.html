@@ -21,7 +21,22 @@
         <li class="nav-item"><a class="nav-link" routerLink="/o-nama" routerLinkActive="text-gold active" ariaCurrentWhenActive="page">O nama</a></li>
         <li class="nav-item"><a class="nav-link" routerLink="/plesovi" routerLinkActive="text-gold active" ariaCurrentWhenActive="page">Plesovi</a></li>
         <li class="nav-item"><a class="nav-link" routerLink="/kontakt" routerLinkActive="text-gold active" ariaCurrentWhenActive="page">Kontakt</a></li>
+        @if (supabase.user()) {
+          <li class="nav-item">
+            <button class="nav-link btn btn-link" type="button" (click)="signOut()">Odjava</button>
+          </li>
+        } @else {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/login" routerLinkActive="text-gold active" ariaCurrentWhenActive="page">Prijava</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/register" routerLinkActive="text-gold active" ariaCurrentWhenActive="page">Registracija</a>
+          </li>
+        }
       </ul>
+      @if (signOutError()) {
+        <p class="text-danger small mb-0" role="alert">{{ signOutError() }}</p>
+      }
     </div>
   </div>
 </nav>

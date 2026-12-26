@@ -1,0 +1,9 @@
+.register-page {
+  min-height: 60vh;
+  display: grid;
+  align-items: center;
+}
+
+.register-card {
+  width: min(100%, 28rem);
+}
