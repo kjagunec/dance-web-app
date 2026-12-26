@@ -34,6 +34,16 @@ export class SupabaseService {
     }
   }
 
+  async signUp(email: string, password: string): Promise<boolean> {
+    const { data, error } = await this.client.auth.signUp({ email, password });
+
+    if (error) {
+      throw error;
+    }
+
+    return data.session !== null;
+  }
+
   async signOut(): Promise<void> {
     const { error } = await this.client.auth.signOut();
 

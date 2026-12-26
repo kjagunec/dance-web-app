@@ -1,20 +1,19 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { SupabaseService } from '../services/supabase-service';
 import { Login } from './login';
 
 describe('Login', () => {
   const signIn = vi.fn<(...args: [string, string]) => Promise<void>>();
-  const navigateByUrl = vi.fn<(...args: [string]) => Promise<boolean>>();
 
   beforeEach(async () => {
     signIn.mockReset().mockResolvedValue(undefined);
-    navigateByUrl.mockReset().mockResolvedValue(true);
 
     await TestBed.configureTestingModule({
       imports: [Login],
       providers: [
+        provideRouter([]),
         {
           provide: SupabaseService,
           useValue: {
@@ -24,7 +23,6 @@ describe('Login', () => {
             signIn,
           },
         },
-        { provide: Router, useValue: { navigateByUrl } },
       ],
     }).compileComponents();
   });
@@ -40,6 +38,7 @@ describe('Login', () => {
   });
 
   it('signs in and navigates to courses', async () => {
+    const navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const fixture = TestBed.createComponent(Login);
     const component = fixture.componentInstance;
     component.model.set({ email: 'plesac@example.com', password: 'secure-password' });
